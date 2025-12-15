@@ -1,0 +1,226 @@
+# 🎮 TÀI LIỆU THIẾT KẾ GAME WEB
+
+## 1. Tổng quan game
+
+* Thể loại: Casual / Endless Runner (giống Chrome Dino)
+* Nền tảng: Web (HTML5 + CSS + JavaScript)
+* Điều khiển: Click chuột (hoặc chạm màn hình)
+* Mục tiêu: Nhân vật vượt qua **12 tòa nhà** để đến đích và **cứu công chúa**
+
+---
+
+## 2. Cốt truyện
+
+Nhân vật chính là một **biểu tượng hình tròn** mang hình ảnh do người chơi upload. Anh hùng phải nhảy qua các tòa nhà trong thành phố để đến nơi giam giữ công chúa. Công chúa cũng là **hình tròn chứa ảnh upload**, có **vương miện** để nhận biết.
+
+---
+
+## 3. Nhân vật & đối tượng
+
+### 3.1 Nhân vật chính (Player)
+
+* Hình dạng: Hình tròn
+* Bên trong: Ảnh người chơi upload trước khi vào game
+* Thuộc tính:
+
+  ```text
+  positionX
+  positionY
+  velocityY
+  gravity
+  jumpForce
+  radius
+  isJumping
+  ```
+
+### 3.2 Công chúa (Princess)
+
+* Hình dạng: Hình tròn
+* Bên trong: Ảnh upload
+* Icon vương miện hiển thị phía trên
+* Chỉ xuất hiện khi người chơi vượt qua 12 tòa nhà
+
+### 3.3 Chướng ngại vật (Tòa nhà)
+
+* Hình dạng: Hình chữ nhật đứng
+* Số lượng cần vượt: 12
+* Di chuyển từ phải sang trái
+* Thuộc tính:
+
+  ```text
+  positionX
+  width
+  height
+  passed (đã vượt qua hay chưa)
+  ```
+
+---
+
+## 4. Luồng chơi (Game Flow)
+
+1. **Màn hình Start**
+
+   * Upload ảnh nhân vật
+   * Upload ảnh công chúa
+   * Nút: BẮT ĐẦU
+
+2. **Gameplay**
+
+   * Nhân vật tự động chạy
+   * Người chơi click để nhảy
+   * Mỗi tòa nhà vượt qua → +1 điểm
+
+3. **Chiến thắng**
+
+   * Vượt đủ 12 tòa nhà
+   * Công chúa xuất hiện
+   * Nhân vật chạm công chúa → Hiện màn hình chiến thắng 🎉
+
+4. **Thất bại**
+
+   * Va chạm tòa nhà → Game Over
+   * Hiện nút chơi lại
+
+---
+
+## 5. Điều khiển
+
+* Click chuột / chạm màn hình:
+
+  * Nếu đang đứng đất → Nhảy
+
+---
+
+## 6. Logic chính (Game Logic)
+
+### 6.1 Vòng lặp game (Game Loop)
+
+```text
+requestAnimationFrame(loop)
+- clear canvas
+- update player
+- update buildings
+- check collision
+- draw player
+- draw buildings
+- draw score
+```
+
+### 6.2 Logic nhảy
+
+```text
+Nếu click AND isJumping = false
+→ velocityY = -jumpForce
+→ isJumping = true
+```
+
+Áp dụng trọng lực:
+
+```text
+velocityY += gravity
+positionY += velocityY
+```
+
+Chạm đất:
+
+```text
+Nếu positionY >= ground
+→ positionY = ground
+→ velocityY = 0
+→ isJumping = false
+```
+
+---
+
+### 6.3 Sinh tòa nhà
+
+* Khoảng cách cố định hoặc random nhẹ
+* Tòa nhà xuất hiện từ bên phải canvas
+* Khi ra khỏi màn hình → xóa
+
+---
+
+### 6.4 Đếm số tòa nhà vượt qua
+
+```text
+Nếu player.x > building.x + building.width
+AND building.passed = false
+→ score++
+→ building.passed = true
+```
+
+Nếu score == 12 → chuyển sang trạng thái ENDGAME
+
+---
+
+### 6.5 Va chạm (Collision)
+
+* Kiểm tra va chạm hình tròn (player) và hình chữ nhật (building)
+
+```text
+Nếu chạm → Game Over
+```
+
+---
+
+## 7. Hiển thị đồ họa
+
+### 7.1 Công nghệ
+
+* `<canvas>` HTML5
+* Vẽ bằng `CanvasRenderingContext2D`
+
+### 7.2 Vẽ nhân vật
+
+* Clip ảnh vào hình tròn
+* Border tròn rõ ràng
+
+### 7.3 Vẽ công chúa
+
+* Hình tròn + ảnh
+* Icon 👑 vẽ phía trên (SVG hoặc PNG)
+
+---
+
+## 8. Trạng thái game (Game State)
+
+```text
+START
+PLAYING
+WIN
+GAME_OVER
+```
+
+---
+
+## 9. Cấu trúc file đề xuất
+
+```text
+/index.html
+/style.css
+/game.js
+/assets/
+  crown.png
+```
+
+---
+
+## 10. Điều kiện hoàn thành game
+
+* Người chơi upload đủ 2 ảnh
+* Nhảy vượt qua 12 tòa nhà
+* Chạm công chúa
+* Hiển thị thông báo: "Bạn đã cứu được công chúa!" 👑
+
+---
+
+## 11. Mở rộng trong tương lai
+
+* Âm thanh khi nhảy / chiến thắng
+* Tăng tốc độ theo số tòa nhà
+* Thêm double jump
+* Mobile friendly
+
+---
+
+📌 Tài liệu này đủ để bắt đầu code game từ con số 0.

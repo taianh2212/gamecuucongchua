@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>� GIẢI CỨU CÔNG CHÚA - Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        #game-container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 35px;
+            border-radius: 25px;
+            box-shadow: 0 20px 80px rgba(0, 0, 0, 0.5);
+            max-width: 920px;
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 1px;
+        }
+        .subtitle {
+            color: #555;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        #game-canvas {
+            border: 5px solid #667eea;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+            display: none;
+            margin: 20px auto;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4), 
+                        inset 0 2px 5px rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        #game-canvas:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+        }
+        #upload-section {
+            margin: 20px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 20px;
+            border: 3px solid #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        }
+        .upload-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .upload-box {
+            flex: 1;
+            min-width: 220px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+        }
+        .upload-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        .upload-box h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+        .upload-box input {
+            margin: 10px 0;
+            padding: 8px;
+            font-size: 14px;
+            width: 100%;
+        }
+        .preview {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            margin: 15px auto;
+            border: 4px solid #667eea;
+            background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+            transition: all 0.3s ease;
+        }
+        .preview:hover {
+            transform: scale(1.05);
+            border-color: #764ba2;
+        }
+        .preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .preview-text {
+            color: #999;
+            font-size: 12px;
+        }
+        #start-btn {
+            padding: 18px 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 22px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        #start-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.7);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        #start-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        #start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #replay-btn {
+            padding: 15px 50px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.5);
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: none;
+        }
+        #replay-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(40, 167, 69, 0.7);
+            background: linear-gradient(135deg, #20c997 0%, #28a745 100%);
+        }
+        #replay-btn:active {
+            transform: translateY(-1px);
+        }
+        #game-info {
+            margin: 15px 0;
+            font-size: 20px;
+            color: #333;
+            font-weight: bold;
+            display: none;
+        }
+        #game-status {
+            font-size: 32px;
+            margin: 20px 0;
+            min-height: 40px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: pulse 0.5s ease-in-out;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .win { 
+            color: #28a745;
+            animation: winAnimation 1s ease-in-out;
+        }
+        @keyframes winAnimation {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            75% { transform: scale(1.1) rotate(5deg); }
+        }
+        .lose { 
+            color: #dc3545;
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .instructions {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border-radius: 15px;
+            border: 3px solid #ffc107;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+        .instructions h3 {
+            color: #856404;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+        .instructions p {
+            color: #856404;
+            margin: 8px 0;
+            font-size: 17px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworks-canvas"></canvas>
+    <div id="game-container">
+        <h1>🏃 GIẢI CỨU CÔNG CHÚA</h1>
+        <p class="subtitle">Vượt qua 5 tòa nhà để cứu công chúa! 👸</p>
+        
+        <div id="upload-section">
+            <h3 style="color: #667eea; margin-bottom: 20px;">📸 Upload Hình Ảnh</h3>
+            
+            <div class="upload-row">
+                <div class="upload-box">
+                    <h3>🦸 Nhân Vật</h3>
+                    <div class="preview" id="player-preview">
+                        <span class="preview-text">Chưa có ảnh</span>
+                    </div>
+                    <input type="file" id="player-input" accept="image/*">
+                </div>
+                
+                <div class="upload-box">
+                    <h3>👸 Công Chúa</h3>
+                    <div class="preview" id="princess-preview">
+                        <span class="preview-text">Chưa có ảnh</span>
+                    </div>
+                    <input type="file" id="princess-input" accept="image/*">
+                </div>
+            </div>
+            
+            <button id="start-btn" disabled>BẮT ĐẦU CHƠI</button>
+        </div>
+
+        <div id="game-status"></div>
+        
+        <button id="replay-btn">🔄 CHƠI LẠI</button>
+        
+        <canvas id="game-canvas" width="800" height="400"></canvas>
+        
+        <div id="game-info">
+            <span id="score">🏢 Tòa nhà: 0/12</span>
+        </div>
+
+        <div class="instructions">
+            <h3>🎮 Hướng Dẫn</h3>
+            <p>🖱️ Click chuột (hoặc chạm màn hình) để nhảy</p>
+            <p>🏢 Vượt qua 5 tòa nhà để gặp công chúa</p>
+            <p>❌ Đừng va vào tòa nhà!</p>
+        </div>
+    </div>
+
+    <!-- Game Modules - Load in correct order -->
+    <script src="js/collision.js"></script>
+    <script src="js/fireworks.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/building.js"></script>
+    <script src="js/princess.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
